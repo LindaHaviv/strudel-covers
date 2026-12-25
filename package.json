@@ -1,0 +1,13 @@
+{
+  "name": "strudel-covers",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "devDependencies": {
+    "opentype.js": "2.0.2"
+  }
+}
