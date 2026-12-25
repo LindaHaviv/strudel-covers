@@ -7,7 +7,7 @@ import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { deflateSync } from 'node:zlib';
 import { COLORWAYS, colorway, tape } from '../scripts/art.mjs';
-import { build, esc } from '../scripts/build.mjs';
+import { build, esc, plain } from '../scripts/build.mjs';
 import { linkToCode, playLink } from '../scripts/link.mjs';
 import { parseTags, readSongs, slugify, validBpm, validDate, validUrl } from '../scripts/songs.mjs';
 
@@ -115,6 +115,8 @@ for (const [count, expected] of [
     assert.equal((text.match(/^\| \d\d \|/gm) ?? []).length, count);
     assert.equal(text.includes('| Watch |'), count > 1, 'Watch shows only when a song has a video');
     assert.equal(text.includes('No tracks yet'), count === 0);
+    assert.equal(text.includes('1. Click a tape'), count > 0, 'the steps show only when there is a tape to click');
+    assert.equal(text.includes('The first tape is on its way.'), count === 0);
     for (const kept of ['Hand-written intro.', 'Hand-written middle.', 'Hand-written end.']) assert.ok(text.includes(kept));
     for (const file of cards(root)) assert.ok(existsSync(join(root, `assets/tapes/${file}.svg`)));
   });
@@ -164,16 +166,83 @@ test('a missing or double marker stops the build', () => {
   assert.throws(() => run(root), /shelf:start/);
 });
 
-test('a large README gives a warning', () => {
+test('a large README gives a warning, and one that is too large for GitHub stops the build', () => {
   const root = repo(0);
-  writeFileSync(join(root, 'README.md'), readme(root) + 'x'.repeat(401 * 1024));
+  const text = readme(root);
+  writeFileSync(join(root, 'README.md'), text + 'x'.repeat(401 * 1024));
   const warnings = [];
   build({ root, warn: (w) => warnings.push(w) });
   assert.match(warnings.join(), /README\.md is \d+ KB/);
+  const large = text + 'x'.repeat(500 * 1024);
+  writeFileSync(join(root, 'README.md'), large);
+  assert.throws(() => run(root), /too big for GitHub.*Tell Michael: short links are the fix/);
+  assert.equal(readme(root), large, 'nothing is written');
+});
+
+test('tag values are broken up where GitHub would start a link', () => {
+  assert.equal(plain('www.evil.example'), 'www&#8288;.evil.example');
+  assert.equal(plain('me@evil.example'), 'me&#64;&#8288;evil.example');
+  assert.equal(plain('HTTPS://evil.example'), 'HTTPS&#58;&#8288;//evil.example');
+  assert.equal(plain('Suite: No. 1'), 'Suite&#58; No. 1');
+  const root = repo(0, {
+    'x.js': '// @title WWW.evil.example\n// @original www.evil.example\n// @key me@evil.example\n// @details https://evil.example\n',
+  });
+  run(root);
+  const row = readme(root).split('\n').find((l) => l.startsWith('| 01 |')).replace(/ alt="[^"]*"/, '');
+  assert.doesNotMatch(row, /www\.|@evil|(?:&#58;|:)\/\/evil/i);
+});
+
+test('each Watch link has a name that makes sense alone', () => {
+  const root = repo(2);
+  run(root);
+  assert.ok(readme(root).includes('aria-label="Watch Greensleeves">Watch</a>'));
+});
+
+test('every picture in the real README has alt text', () => {
+  const text = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  for (const [img] of text.matchAll(/<img [^>]*>/g)) assert.match(img, / alt="[^"]+"/);
+});
+
+test('tags: a title in quotes at the start of a comment', () => {
+  assert.deepEqual(parseTags('// "Hey Hoo" @by Sam'), { title: 'Hey Hoo', by: 'Sam' });
+  assert.equal(parseTags('/* "Hey Hoo"\n @key C major */').title, 'Hey Hoo');
+  assert.equal(parseTags('// "Hey Hoo"\n// @title Real Title').title, 'Real Title');
+  assert.deepEqual(parseTags('// "c4 e4" is the first bar'), {});
+});
+
+test('@by is never shown', () => {
+  const root = repo(0, { 'x.js': '// @title X\n// @by Somebody Else\n' });
+  run(root);
+  const shown = readme(root) + readFileSync(join(root, 'assets/tapes/x.svg'), 'utf8');
+  assert.doesNotMatch(shown, /Somebody|Cover by|originally by/);
+});
+
+test('a song in a folder gives a warning that says where to move it', () => {
+  const root = repo(1);
+  mkdirSync(join(root, 'songs/my-tune'));
+  writeFileSync(join(root, 'songs/my-tune/song.js'), 's("bd")');
+  const warnings = [];
+  assert.equal(readSongs(root, (w) => warnings.push(w)).length, 1);
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /songs\/my-tune\/ is a folder.*to songs\/my-tune\.js/);
+});
+
+test('two files with the same short name stop the build', () => {
+  const root = repo(0, { 'my-song.js': '', 'My Song.js': '' });
+  assert.throws(() => run(root), /songs\/My Song\.js and songs\/my-song\.js/);
+});
+
+test('a large file with many open comments does not stall the parser', () => {
+  const start = performance.now();
+  parseTags('/* @title x\n'.repeat(200_000));
+  parseTags(`// @title ${'<http:'.repeat(400_000)}`);
+  parseTags(`// ${'"'.repeat(1_000_000)}`);
+  parseTags(' '.repeat(2_000_000));
+  assert.ok(performance.now() - start < 3000);
 });
 
 test('tapes: long titles stay on the label, and other scripts use a system font', () => {
-  const song = { slug: 'x', by: '', original: 'Someone '.repeat(30).trim(), key: 'C# major '.repeat(9), bpm: '999.99' };
+  const song = { slug: 'x', original: 'Someone '.repeat(30).trim(), key: 'C# major '.repeat(9), bpm: '999.99' };
   for (const title of ['word '.repeat(60).trim(), 'W'.repeat(200)]) {
     const svg = tape({ ...song, title });
     // Outlines start with an absolute M. Every one has to start inside the 400 px picture.

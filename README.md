@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://www.instagram.com/lindavivah/">Instagram</a> · <a href="https://www.youtube.com/@lindavivah">YouTube</a> · <a href="https://www.tiktok.com/@lindavivah">TikTok</a>
+  <a href="https://lindavivah.com">lindavivah.com</a> · <a href="https://www.instagram.com/lindavivah/">Instagram</a> · <a href="https://www.youtube.com/@lindavivah">YouTube</a> · <a href="https://www.tiktok.com/@lindavivah">TikTok</a>
 </p>
 
 Instrumental song covers and mashups, coded in [Strudel](https://strudel.cc), a free, open source live coding environment for music that runs in your browser. 🎶
@@ -29,11 +29,11 @@ No tracks yet. The first one is on its way. 📼
 
 ## How to play
 
-1. Click a tape, or a **Play in Strudel** button.
-2. Strudel opens with the code already in it.
-3. Press play. Browsers stay silent until you click.
+<!-- play:start -->
+The first tape is on its way. When it lands, one click will open its code in Strudel.
+<!-- play:end -->
 
-You can also open a song file in this repo, copy the code, and paste it into [strudel.cc](https://strudel.cc).
+Every song here is also a file. You can copy its code and paste it into [strudel.cc](https://strudel.cc).
 
 Change the notes, the instruments or the tempo and hear what happens.
 
@@ -100,7 +100,7 @@ Push it to `main`. The tape and the track list build themselves.
 </details>
 
 <p align="center">
-  <img src="assets/divider.svg" width="60%" alt="">
+  <img src="assets/divider.svg" width="60%" alt="Equalizer bars">
 </p>
 
 ## Credits

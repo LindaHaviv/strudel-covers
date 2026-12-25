@@ -5,6 +5,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const TAGS = 'title|by|original|key|bpm|added|video|details|license|url|genre|album|tag';
+const VALUE_MAX = 2000;
 const TAG = new RegExp(`(?:^|\\s)@(${TAGS})(?![\\w-])[ \\t]*:?`, 'g');
 
 // Control and direction characters are not legal in XML or can flip the text around them.
@@ -19,18 +20,40 @@ function readTags(text, tags) {
   found.forEach((m, i) => {
     let value = text.slice(m.index + m[0].length, found[i + 1]?.index);
     if (m[1] !== 'details') value = value.split('\n')[0];
-    value = clean(value);
+    value = clean(value.slice(0, VALUE_MAX));
     if (value && !Object.hasOwn(tags, m[1])) tags[m[1]] = value;
   });
 }
 
-/** The first value of each tag, from comments that start a line. */
+// The text of each comment that starts a line. One pass over the lines, so a large file stays fast.
+function* comments(code) {
+  let block;
+  for (const raw of code.split(/\r\n?|\n/)) {
+    let line = raw.trimStart();
+    if (block === undefined) {
+      if (line.startsWith('//')) yield line.slice(2);
+      if (!line.startsWith('/*')) continue;
+      block = [];
+      line = line.slice(2);
+    }
+    const end = line.indexOf('*/');
+    block.push((end < 0 ? line : line.slice(0, end)).replace(/^\*+/, ''));
+    if (end < 0) continue;
+    yield block.join('\n');
+    block = undefined;
+  }
+}
+
+/** The first value of each tag. A title can also be in quotes at the start of a comment: // "My Song" @by Me */
 export function parseTags(code) {
   const tags = {};
-  for (const [, line, block] of code.replace(/\r\n?/g, '\n').matchAll(/^[ \t]*(?:\/\/(.*)|\/\*([\s\S]*?)\*\/)/gm)) {
-    readTags(line ?? block.replace(/^[ \t]*\*+/gm, ''), tags);
+  let quoted;
+  for (const text of comments(code)) {
+    quoted ??= text.match(/^\s*"([^"\n]+)"\s*(?:@|$)/)?.[1];
+    readTags(text, tags);
   }
-  return tags;
+  const title = tags.title ?? clean((quoted ?? '').slice(0, VALUE_MAX));
+  return title ? { ...tags, title } : tags;
 }
 
 export function slugify(name) {
@@ -75,15 +98,19 @@ function fileDate(root, path) {
   return statSync(join(root, path)).mtime.toISOString().slice(0, 10);
 }
 
-const withoutLinks = (s = '') => clean(s.replace(/<https?:[^>]*>/g, ''));
+const withoutLinks = (s = '') => clean(s.replace(/<https?:[^<>]*>/g, ''));
 
 /** All songs, first added first. Each one has its track number. */
 export function readSongs(root, warn = console.warn) {
   const dir = join(root, 'songs');
   if (!existsSync(dir)) return [];
   const songs = new Map();
-  const files = readdirSync(dir, { withFileTypes: true })
-    .filter((f) => f.isFile() && f.name.endsWith('.js') && !/^[_.]/.test(f.name))
+  const entries = readdirSync(dir, { withFileTypes: true }).filter((f) => !/^[_.]/.test(f.name));
+  for (const { name } of entries.filter((f) => f.isDirectory() && existsSync(join(dir, f.name, 'song.js')))) {
+    warn(`songs/${name}/ is a folder, so its song is not on the page. Move songs/${name}/song.js to songs/${slugify(name)}.js`);
+  }
+  const files = entries
+    .filter((f) => f.isFile() && f.name.endsWith('.js'))
     .map((f) => f.name)
     .sort();
   for (const file of files) {
@@ -91,8 +118,7 @@ export function readSongs(root, warn = console.warn) {
     const slug = slugify(name);
     if (slug !== name) warn(`songs/${file}: use small letters, numbers and dashes in the file name, like ${slug}.js`);
     if (songs.has(slug)) {
-      warn(`songs/${file}: skipped, because ${songs.get(slug).file} has the same short name`);
-      continue;
+      throw new Error(`songs/${songs.get(slug).file} and songs/${file} both get the short name "${slug}". Rename one of them.`);
     }
     const code = readFileSync(join(dir, file), 'utf8').replace(/^\ufeff/, '');
     const tags = parseTags(code);
@@ -104,7 +130,6 @@ export function readSongs(root, warn = console.warn) {
       file,
       code,
       title: withoutLinks(tags.title) || titleFromSlug(slug),
-      by: withoutLinks(tags.by),
       original: withoutLinks(tags.original),
       key: tags.key ?? '',
       bpm: validBpm(tags.bpm),

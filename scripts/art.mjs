@@ -109,7 +109,6 @@ export function tape(song) {
     260,
     {
       title: song.original ? `${song.title}, ${originally(song)}` : song.title,
-      desc: song.by && `Cover by ${song.by}`,
       css: TAPE_CSS,
     },
     [
