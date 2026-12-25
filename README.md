@@ -1,6 +1,6 @@
 # Strudel Covers 🎶
 
-Instrumental song covers, coded in [Strudel](https://strudel.cc), a free, open source live coding environment for music that runs in your browser.
+Instrumental song covers and mashups, coded in [Strudel](https://strudel.cc), a free, open source live coding environment for music that runs in your browser.
 
 ## How to play a song
 
@@ -12,4 +12,4 @@ Change the notes, the instruments or the tempo and hear what happens.
 
 ## Credits
 
-These are covers. All rights to the original songs belong to their songwriters and publishers.
+The Strudel code here is mine. The original songs belong to their artists, songwriters and publishers.
