@@ -1,12 +1,12 @@
 // @title The End of the World x Skyfall
 // @by Linda Vivah
-// @original Skeeter Davis & Adele
+// @original Sienna Spiro's version & Adele
 // @key B → Cm
 // @bpm 68.669
 // @added 2026-12-25
-// @details Mashup. The End of the World is Sienna Spiro's version.
+// @details Mashup
 
-// The End of the World: written by Arthur Kent + Sylvia Dee
+// The End of the World: written by Arthur Kent + Sylvia Dee, first sung by Skeeter Davis
 // Skyfall: written by Adele + Paul Epworth
 
 setcpm(68.669 / 4)

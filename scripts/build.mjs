@@ -53,7 +53,7 @@ export function tracks(songs) {
   const noBreak = (text) => text.replaceAll(' ', '&nbsp;');
   // GitHub shrinks a picture in a narrow column. The spaces around "Play" keep the button at full size.
   const space = '&nbsp;'.repeat(11);
-  const head = ['#', 'Song', 'Originally by', 'Key', 'Tempo', `${space}Play${space}`, ...(watch ? ['Watch'] : [])];
+  const head = ['#', 'Song', 'Artists', 'Key', 'Tempo', `${space}Play${space}`, ...(watch ? ['Watch'] : [])];
   const rows = songs.toReversed().map((s) => {
     const details = s.details && `<br><sub>${plain(short(s.details, 160))}</sub>`;
     return row([

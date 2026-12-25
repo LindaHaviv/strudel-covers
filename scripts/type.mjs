@@ -7,7 +7,7 @@ const load = (name) => {
   return opentype.parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
 };
 
-export const serif = { font: load('InstrumentSerif-Italic.ttf'), css: `font-family="Georgia, 'Times New Roman', serif" font-style="italic"` };
+export const mono = { font: load('SpaceMono-Bold.ttf'), css: `font-family="ui-monospace, Menlo, Consolas, monospace" font-weight="700"` };
 export const sans = { font: load('Inter-SemiBold.ttf'), css: `font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="600"` };
 
 export const xml = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);

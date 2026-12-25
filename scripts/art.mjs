@@ -1,5 +1,5 @@
 // All pictures in the README. Plain SVG: no scripts, no outside files, motion in CSS only.
-import { fitLine, fitTitle, line, measure, sans, serif, xml } from './type.mjs';
+import { fitLine, fitTitle, line, measure, mono, sans, xml } from './type.mjs';
 
 const INK = '#111111';
 const PAPER = '#f4f4f2';
@@ -93,13 +93,16 @@ function chip(text, cx) {
 }
 
 function titleLines(text, fill = INK) {
-  const { size, lines } = fitTitle(serif, text, LABEL.width, { one: 50, oneMin: 38, two: 33, twoMin: 25 });
+  const { size, lines } = fitTitle(mono, text, LABEL.width, { one: 42, oneMin: 34, two: 32, twoMin: 20 });
   const baselines = lines.length === 1 ? [77] : [52, 85];
-  return lines.map((l, i) => line(serif, l, LABEL.left, baselines[i], size, { fill }));
+  return lines.map((l, i) => line(mono, l, LABEL.left, baselines[i], size, { fill }));
 }
 
-/** "originally by Edvard Grieg", or "traditional song" for a song with no known writer. */
-export const originally = ({ original }) => (/^trad(itional|\.)?$/i.test(original) ? 'traditional song' : `originally by ${original}`);
+/** "originally by Edvard Grieg", or "traditional song" for a song with no known writer. A credit that names a version stays as it is. */
+export const originally = ({ original }) => {
+  if (/^trad(itional|\.)?$/i.test(original)) return 'traditional song';
+  return /\bversion\b/i.test(original) ? original : `originally by ${original}`;
+};
 
 export function tape(song) {
   const c = colorway(song.slug);
@@ -120,7 +123,7 @@ export function tape(song) {
       tapeWindow,
       chip(song.key.replace(/♯/g, '#').replace(/♭/g, 'b'), 79),
       chip(song.bpm && `${song.bpm} BPM`, 321),
-      line(serif, 'side A', 200, 237, 25, { anchor: 'middle', fill: c.side }),
+      line(mono, 'side A', 200, 235, 19, { anchor: 'middle', fill: c.side }),
     ],
   );
 }
@@ -133,7 +136,7 @@ export function sleepyTape(text) {
     circle(cx, 164, 16, '#ffffff'),
     `<path d="M${cx - 8} 163q8 9 16 0" fill="none" stroke="#1b1e27" stroke-width="3.6" stroke-linecap="round"/>`,
   ];
-  const z = (x, y, size, i) => `<g class="z z${i}">${line(serif, 'z', x, y, size, { fill: BLUE })}</g>`;
+  const z = (x, y, size, i) => `<g class="z z${i}">${line(mono, 'z', x, y, size, { fill: BLUE })}</g>`;
   return svg(
     400,
     260,
@@ -213,8 +216,8 @@ export function hero(mode) {
     `<g transform="translate(${x} ${y}) scale(${scale})"><path class="note" style="animation-delay:-${delay}s" d="${shape}" fill="${fill}"/></g>`;
 
   const x = 64;
-  const covers = 142;
-  const coversWidth = measure(serif, 'Covers', covers, -0.02);
+  const covers = 112;
+  const coversWidth = measure(mono, 'Covers', covers, -0.02);
   return svg(
     1280,
     420,
@@ -232,8 +235,8 @@ export function hero(mode) {
     [
       rect(1, 1, 1278, 418, 30, t.bg, `stroke="${t.edge}" stroke-width="2"`),
       line(sans, 'LINDA VIVAH', x + 4, 74, 21, { fill: t.eyebrow, tracking: 0.14 }),
-      line(sans, 'Strudel', x - 4, 172, 114, { fill: t.text, tracking: -0.045 }),
-      line(serif, 'Covers', x, 287, covers, { fill: t.text, tracking: -0.02 }),
+      line(mono, 'Strudel', x, 172, 112, { fill: t.text, tracking: -0.02 }),
+      line(mono, 'Covers', x, 283, covers, { fill: t.text, tracking: -0.02 }),
       `<path d="M${x + 2} 306H${(x + coversWidth).toFixed(1)}" stroke="${t.text}" stroke-width="3"/>`,
       circle(+(x + coversWidth).toFixed(1), 306, 9, GOLD),
       line(sans, 'Instrumental song covers and mashups,', x + 2, 350, 25, { fill: t.soft }),
