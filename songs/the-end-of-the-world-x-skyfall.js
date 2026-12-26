@@ -33,6 +33,9 @@ let guitar = (x) =>
 let strings = (x) =>
   glow(note(x).s('gm_string_ensemble_1'))
 
+// the end of the world, B major
+
+// intro: B F#/A# G#m F#
 let intro = stack(
   drums(`<
     [bd ~ ~ sd ~ bd bd ~ ~ sd ~ ~]
@@ -58,7 +61,7 @@ let intro = stack(
     ._pianoroll({ width: 900, height: 190 })
 )
 
-// verse
+// verse, the sun line: B F#
 let verse1 = stack(
   drums(`<
     [bd ~ ~ sd ~ ~ bd ~ ~ sd ~ ~]
@@ -84,6 +87,7 @@ let verse1 = stack(
     ._pianoroll({ width: 900, height: 190 })
 )
 
+// the sea line: G#m D#m
 let verse2 = stack(
   drums(`<
     [bd ~ ~ sd ~ bd bd ~ ~ sd ~ ~]
@@ -108,6 +112,7 @@ let verse2 = stack(
      d#4 ~ a#4 [f#3,a#3] ~]>`)
 )
 
+// title line: E C#m D#m G#7
 let verse3 = stack(
   drums(`<
     [bd ~ ~ sd ~ bd bd ~ ~ sd ~ ~]
@@ -131,7 +136,8 @@ let verse3 = stack(
      [d#2,f#4] g#2@4 [g#2,c4]@2]>`)
 )
 
-// key change! B major to C minor
+// goodbye line: C#m F# B G
+// that G takes us to C minor, key change!
 let lift = stack(
   drums(`<
     [bd ~ ~ sd ~ bd bd ~ ~ sd ~ ~]
@@ -154,9 +160,10 @@ let lift = stack(
     [[~@3 d#5 ~@2] g2]>`)
 )
 
+// skyfall, C minor, 16 steps a bar now
 light = gold
 
-// skyfall, 16 steps a bar now
+// title line: Cm Cm/Bb Ab Ab/G
 let sky1 = stack(
   drums(`
     [bd ~ ~ bd sd ~ ~ ~
@@ -178,6 +185,7 @@ let sky1 = stack(
     ._pianoroll({ width: 900, height: 190 })
 )
 
+// stand tall: Fm7 Fm/Eb Dm7b5 G7
 let sky2 = stack(
   drums(`
     [bd ~ ~ bd sd ~ ~ ~
@@ -198,6 +206,7 @@ let sky2 = stack(
     ._pianoroll({ width: 900, height: 190 })
 )
 
+// title line again, busier guitar
 let sky3 = stack(
   drums(`
     [bd ~ ~ bd sd ~ ~ ~
@@ -219,6 +228,7 @@ let sky3 = stack(
      [g2,c4,eb4,ab4]@2 eb4@2 ab4@2 c4@2]>`)
 )
 
+// stand tall again, F major this time
 let sky4 = stack(
   drums(`
     [bd ~ ~ bd sd ~ ~ ~
@@ -246,7 +256,7 @@ let ending = stack(
   strings("<[c3,eb3,g3,c4] ~>"),
 )
 
-// strings, all chorus long
+// strings, all through skyfall
 let skyStrings = stack(
   strings(`[
     eb4 bb3 eb4 ab3@2 eb4 d4@2
@@ -262,7 +272,7 @@ let skyStrings = stack(
   ]/8`),
 )
 
-// [bars, section]
+// put it together: [bars, section]
 let song = arrange(
   [2, intro],
   [2, verse1], [2, verse2],
@@ -273,7 +283,7 @@ let song = arrange(
   )],
 )
 
-// volume per bar, then the sound
+// the mix: volume per bar, then the sound
 let only = (sound, x = song) =>
   x.filterValues((v) => v.s === sound)
 
@@ -420,6 +430,8 @@ let endMix = stack(
     .room(.6).postgain(.151),
 )
 
+// swap stack(mix, extras) for only('piano')
+// to hear just the piano
 watch(arrange([18, stack(mix, extras)], [2, endMix]))
   .roomsize(4).roomfade(.1)
   .roomlp(8000).roomdim(2500)
