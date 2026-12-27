@@ -111,4 +111,4 @@ Push it to `main`. The tape and the track list build themselves.
 
 ## Credits
 
-The Strudel code here is mine. The original songs belong to their artists, songwriters and publishers.
+All songs belong to their original artists, songwriters and publishers. These are covers, coded in Strudel.
